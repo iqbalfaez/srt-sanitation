@@ -1,6 +1,6 @@
 import { useGameStore } from '../store/useGameStore';
 
-export type VoiceProfile = 'sonia' | 'ryan' | 'browser';
+export type VoiceProfile = 'emma' | 'sonia' | 'ryan' | 'browser';
 
 export interface VoiceOption {
   name: string;
@@ -212,8 +212,12 @@ export function speakText(
   const rate = state.narrationRate;
   const browserVoice = options?.overrideBrowserVoice ?? state.browserVoiceName;
 
-  // Use studio-quality Neural AI MP3 clips when Sonia or Ryan is selected & clipId exists
-  if ((profile === 'sonia' || profile === 'ryan') && options?.clipId && typeof Audio !== 'undefined') {
+  // Use studio-quality expressive Neural AI MP3 clips when Emma, Sonia, or Ryan is selected & clipId exists
+  if (
+    (profile === 'emma' || profile === 'sonia' || profile === 'ryan') &&
+    options?.clipId &&
+    typeof Audio !== 'undefined'
+  ) {
     const mp3Path = `./assets/voice/${profile}/${options.clipId}.mp3`;
     try {
       const audio = new Audio(mp3Path);

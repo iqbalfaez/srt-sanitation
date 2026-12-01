@@ -116,16 +116,21 @@ export function MascotBanner({
             <button
               type="button"
               onClick={handleManualSpeak}
-              title={speaking ? 'Stop narration' : 'Listen with natural AI voice'}
+              title={speaking ? 'Stop narration' : 'Listen with expressive AI voice'}
               aria-label={speaking ? 'Stop narration' : 'Listen'}
-              className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
                 speaking
-                  ? 'border-kkm-teal bg-kkm-teal text-white'
+                  ? 'border-kkm-teal bg-kkm-teal text-white shadow-sm'
                   : 'border-current/20 bg-white/80 text-current hover:bg-white'
               }`}
             >
               {speaking ? (
                 <>
+                  <span className="flex items-end gap-0.5 h-3" aria-hidden="true">
+                    <span className="w-0.5 h-2 bg-white rounded-full animate-bounce" />
+                    <span className="w-0.5 h-3 bg-white rounded-full animate-pulse" />
+                    <span className="w-0.5 h-1.5 bg-white rounded-full animate-bounce" />
+                  </span>
                   <VolumeX className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Stop</span>
                 </>

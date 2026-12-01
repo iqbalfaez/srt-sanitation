@@ -811,7 +811,7 @@ function CreditsView({
                 UI Icons: Lucide Icons (ISC) &amp; prototype reference icons.
               </li>
               <li>
-                Voice narration powered by Natural Neural AI Voices (Sonia &amp; Ryan) with Web Speech API fallback.
+                Expressive Neural AI Voice Narration (Emma, Sonia &amp; Ryan with mood-matched SSML prosody) + Web Speech API fallback.
               </li>
             </ul>
           </div>
@@ -909,7 +909,7 @@ function SettingsView({ onClose }: { onClose: () => void }) {
       return;
     }
     speakText(
-      'Hello Inspector! Ready to audit this commercial kitchen against KKM food hygiene standards?',
+      "Hey there, Inspector! Ready to put on your badge, and audit this commercial kitchen to KKM food hygiene standards? Let's go!",
       {
         clipId: 'preview',
         force: true,
@@ -1106,20 +1106,25 @@ function SettingsView({ onClose }: { onClose: () => void }) {
               {/* Natural Voice Selector */}
               <div>
                 <div className="text-[11px] font-extrabold uppercase tracking-wider text-pptx-ink-muted">
-                  Narrator Voice
+                  Narrator Voice (Expressive Intonation &amp; SSML Prosody)
                 </div>
-                <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                   {(
                     [
                       {
+                        id: 'emma' as const,
+                        title: 'Emma (Female)',
+                        tag: 'Ultra-Expressive AI',
+                      },
+                      {
                         id: 'sonia' as const,
                         title: 'Sonia (Female)',
-                        tag: 'Natural AI Voice',
+                        tag: 'British Neural AI',
                       },
                       {
                         id: 'ryan' as const,
                         title: 'Ryan (Male)',
-                        tag: 'Natural AI Voice',
+                        tag: 'British Neural AI',
                       },
                       {
                         id: 'browser' as const,

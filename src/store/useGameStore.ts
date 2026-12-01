@@ -42,7 +42,7 @@ interface GameStoreState {
   isMuted: boolean;
   narrationEnabled: boolean;
   narrationRate: number;
-  voiceProfile: 'sonia' | 'ryan' | 'browser';
+  voiceProfile: 'emma' | 'sonia' | 'ryan' | 'browser';
   browserVoiceName: string;
   /** First-try locked answers used for honest Grade A/B/C & subtopic mastery */
   answers: Record<string, AnswerRecord>;
@@ -62,7 +62,7 @@ interface GameStoreState {
     gameMode?: GameMode;
     narrationEnabled?: boolean;
     narrationRate?: number;
-    voiceProfile?: 'sonia' | 'ryan' | 'browser';
+    voiceProfile?: 'emma' | 'sonia' | 'ryan' | 'browser';
     browserVoiceName?: string;
   }) => void;
   startMission: (
@@ -100,7 +100,7 @@ const initialMissionState = {
   isMuted: false,
   narrationEnabled: false,
   narrationRate: 1.0,
-  voiceProfile: 'sonia' as 'sonia' | 'ryan' | 'browser',
+  voiceProfile: 'emma' as 'emma' | 'sonia' | 'ryan' | 'browser',
   browserVoiceName: '',
   answers: {} as Record<string, AnswerRecord>,
   retriedSolvedIds: {} as Record<string, boolean>,
