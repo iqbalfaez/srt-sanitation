@@ -75,6 +75,7 @@ export function LevelCompleteCard({
           <MascotBanner
             mood="happy"
             tone="green"
+            clipId={`l${summary.level}-complete`}
             autoSpeak
             message={`Awesome inspection work! You scored ${summary.correctCount} out of ${summary.totalCount} on your first try — recorded automatically toward your official grade.`}
           />

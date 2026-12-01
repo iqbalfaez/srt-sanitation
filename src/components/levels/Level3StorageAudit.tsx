@@ -266,6 +266,7 @@ export function Level3StorageAudit() {
             <MascotBanner
               mood="thinking"
               tone="amber"
+              clipId="l3-intro"
               autoSpeak
               message="Watch out for the Temperature Danger Zone between 5 and 60 degrees Celsius, raw meat above cooked food, dented cans on the floor, and broken FIFO order!"
             />
@@ -627,6 +628,7 @@ export function Level3StorageAudit() {
                   <MascotBanner
                     mood={feedback.isCorrect ? 'happy' : 'oops'}
                     tone={feedback.isCorrect ? 'green' : 'red'}
+                    clipId={activeItem.id}
                     compact
                     autoSpeak
                     message={activeItem.defectReason}

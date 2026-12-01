@@ -136,6 +136,7 @@ export function InspectionReport() {
                   ? 'amber'
                   : 'red'
             }
+            clipId={`report-${gradeInfo.grade.toLowerCase()}`}
             autoSpeak
             message={
               gradeInfo.grade === 'A'

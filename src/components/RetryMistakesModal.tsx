@@ -273,6 +273,7 @@ export function RetryMistakesModal({
                     <MascotBanner
                       mood={isCorrect ? 'happy' : 'oops'}
                       tone={isCorrect ? 'green' : 'red'}
+                      clipId={current.id}
                       compact
                       message={current.explanation}
                     />

@@ -27,7 +27,14 @@ import { GLOSSARY_ENTRIES } from '../../data/glossaryAndRules';
 import { useGameStore } from '../../store/useGameStore';
 import type { GameMode, SubtopicCode } from '../../types/game';
 import { playClickSound } from '../../utils/sound';
-import { isSpeechSupported, stopSpeaking } from '../../utils/speech';
+import {
+  getNaturalBrowserVoices,
+  isSpeechSupported,
+  speakText,
+  stopSpeaking,
+  type VoiceOption,
+  type VoiceProfile,
+} from '../../utils/speech';
 
 export function OverlayManager() {
   const activeOverlay = useGameStore((s) => s.activeOverlay);
@@ -804,7 +811,7 @@ function CreditsView({
                 UI Icons: Lucide Icons (ISC) &amp; prototype reference icons.
               </li>
               <li>
-                Voice narration powered by the standard Web Speech API.
+                Voice narration powered by Natural Neural AI Voices (Sonia &amp; Ryan) with Web Speech API fallback.
               </li>
             </ul>
           </div>
@@ -866,6 +873,8 @@ function SettingsView({ onClose }: { onClose: () => void }) {
   const isMuted = useGameStore((s) => s.isMuted);
   const narrationEnabled = useGameStore((s) => s.narrationEnabled);
   const narrationRate = useGameStore((s) => s.narrationRate);
+  const voiceProfile = useGameStore((s) => s.voiceProfile);
+  const browserVoiceName = useGameStore((s) => s.browserVoiceName);
 
   const updateProfileAndSettings = useGameStore(
     (s) => s.updateProfileAndSettings
@@ -875,9 +884,46 @@ function SettingsView({ onClose }: { onClose: () => void }) {
   const [nameInput, setNameInput] = useState(playerName);
   const [classInput, setClassInput] = useState(playerClass);
   const [modeInput, setModeInput] = useState<GameMode>(gameMode);
+  const [browserVoices, setBrowserVoices] = useState<VoiceOption[]>(() =>
+    getNaturalBrowserVoices()
+  );
+  const [isPreviewing, setIsPreviewing] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const refresh = () => setBrowserVoices(getNaturalBrowserVoices());
+    refresh();
+    window.speechSynthesis.addEventListener?.('voiceschanged', refresh);
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', refresh);
+    };
+  }, []);
+
+  const handlePreviewVoice = (
+    overrideProfile?: VoiceProfile,
+    overrideBrowserVoice?: string
+  ) => {
+    if (isPreviewing && !overrideProfile) {
+      stopSpeaking();
+      setIsPreviewing(false);
+      return;
+    }
+    speakText(
+      'Hello Inspector! Ready to audit this commercial kitchen against KKM food hygiene standards?',
+      {
+        clipId: 'preview',
+        force: true,
+        overrideProfile: overrideProfile ?? voiceProfile,
+        overrideBrowserVoice: overrideBrowserVoice ?? browserVoiceName,
+        onStart: () => setIsPreviewing(true),
+        onEnd: () => setIsPreviewing(false),
+      }
+    );
+  };
 
   const saveAndClose = () => {
     playClickSound();
+    stopSpeaking();
     updateProfileAndSettings({
       playerName: nameInput.trim(),
       playerClass: classInput.trim() || 'Form 5 SRT',
@@ -1026,7 +1072,7 @@ function SettingsView({ onClose }: { onClose: () => void }) {
           </div>
 
           {isSpeechSupported() && (
-            <div className="border-t border-pptx-surface-border pt-3">
+            <div className="border-t border-pptx-surface-border pt-3 space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <AudioLines className="h-4 w-4 text-kkm-teal" />
@@ -1035,7 +1081,7 @@ function SettingsView({ onClose }: { onClose: () => void }) {
                       Auto Voice Narration (Read Aloud)
                     </div>
                     <div className="text-xs text-pptx-ink-muted">
-                      Automatically reads briefings and mascot feedback aloud.
+                      Choose a natural AI voice or switch to your device&apos;s built-in voice.
                     </div>
                   </div>
                 </div>
@@ -1057,26 +1103,122 @@ function SettingsView({ onClose }: { onClose: () => void }) {
                 </button>
               </div>
 
-              <div className="mt-3 flex items-center gap-2">
-                <span className="text-xs font-bold text-pptx-ink-muted">
-                  Voice Speed:
-                </span>
-                {[0.9, 1.0, 1.15].map((rate) => (
-                  <button
-                    key={rate}
-                    type="button"
-                    onClick={() =>
-                      updateProfileAndSettings({ narrationRate: rate })
-                    }
-                    className={`rounded-lg px-2.5 py-1 font-mono-tech text-xs font-bold ${
-                      narrationRate === rate
-                        ? 'bg-pptx-navy text-white'
-                        : 'bg-white text-pptx-ink border border-pptx-surface-border'
-                    }`}
-                  >
-                    {rate}x
-                  </button>
-                ))}
+              {/* Natural Voice Selector */}
+              <div>
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-pptx-ink-muted">
+                  Narrator Voice
+                </div>
+                <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                  {(
+                    [
+                      {
+                        id: 'sonia' as const,
+                        title: 'Sonia (Female)',
+                        tag: 'Natural AI Voice',
+                      },
+                      {
+                        id: 'ryan' as const,
+                        title: 'Ryan (Male)',
+                        tag: 'Natural AI Voice',
+                      },
+                      {
+                        id: 'browser' as const,
+                        title: 'Device Voice',
+                        tag: 'Browser TTS',
+                      },
+                    ] as const
+                  ).map((v) => {
+                    const active = voiceProfile === v.id;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => {
+                          playClickSound();
+                          updateProfileAndSettings({ voiceProfile: v.id });
+                          handlePreviewVoice(v.id);
+                        }}
+                        className={`rounded-xl border-2 p-2.5 text-left transition ${
+                          active
+                            ? 'border-kkm-teal bg-white shadow-sm'
+                            : 'border-pptx-surface-border bg-white/60 hover:bg-white'
+                        }`}
+                      >
+                        <div className="text-xs font-extrabold text-pptx-navy">
+                          {v.title}
+                        </div>
+                        <div className="text-[10px] font-bold text-kkm-teal-dark">
+                          {v.tag}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {voiceProfile === 'browser' && (
+                  <div className="mt-2.5">
+                    <label
+                      htmlFor="browser-voice-select"
+                      className="block text-[11px] font-bold text-pptx-ink-muted"
+                    >
+                      Select Browser Voice (robotic novelty voices hidden):
+                    </label>
+                    <select
+                      id="browser-voice-select"
+                      value={browserVoiceName}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        updateProfileAndSettings({ browserVoiceName: val });
+                        handlePreviewVoice('browser', val);
+                      }}
+                      className="mt-1 w-full rounded-xl border border-pptx-surface-border bg-white px-3 py-2 text-xs font-bold text-pptx-navy focus:border-kkm-teal focus:outline-none"
+                    >
+                      <option value="">Auto-pick best natural voice</option>
+                      {browserVoices.map((bv) => (
+                        <option key={`${bv.name}-${bv.lang}`} value={bv.name}>
+                          {bv.name} ({bv.lang}) · {bv.qualityTag}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-pptx-ink-muted">
+                    Voice Speed:
+                  </span>
+                  {[0.9, 1.0, 1.15].map((rate) => (
+                    <button
+                      key={rate}
+                      type="button"
+                      onClick={() =>
+                        updateProfileAndSettings({ narrationRate: rate })
+                      }
+                      className={`rounded-lg px-2.5 py-1 font-mono-tech text-xs font-bold ${
+                        narrationRate === rate
+                          ? 'bg-pptx-navy text-white'
+                          : 'bg-white text-pptx-ink border border-pptx-surface-border'
+                      }`}
+                    >
+                      {rate}x
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handlePreviewVoice()}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                    isPreviewing
+                      ? 'bg-kkm-red text-white'
+                      : 'bg-pptx-navy text-white hover:bg-pptx-navy-mid'
+                  }`}
+                >
+                  <Volume2 className="h-3.5 w-3.5" />
+                  {isPreviewing ? 'Stop Preview' : 'Preview Voice'}
+                </button>
               </div>
             </div>
           )}

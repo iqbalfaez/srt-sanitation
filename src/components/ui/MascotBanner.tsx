@@ -21,7 +21,9 @@ const MASCOT_ALT: Record<MascotMood, string> = {
 interface MascotBannerProps {
   mood: MascotMood;
   message: string;
-  /** Optional plain-text script for Read Aloud (defaults to message) */
+  /** Optional clip ID matching public/assets/voice/<profile>/<clipId>.mp3 */
+  clipId?: string;
+  /** Optional plain-text script for Browser TTS fallback */
   speechScript?: string;
   autoSpeak?: boolean;
   tone?: 'navy' | 'teal' | 'green' | 'red' | 'amber';
@@ -31,6 +33,7 @@ interface MascotBannerProps {
 export function MascotBanner({
   mood,
   message,
+  clipId,
   speechScript,
   autoSpeak = false,
   tone = 'navy',
@@ -38,6 +41,7 @@ export function MascotBanner({
 }: MascotBannerProps) {
   const narrationEnabled = useGameStore((s) => s.narrationEnabled);
   const isMuted = useGameStore((s) => s.isMuted);
+  const voiceProfile = useGameStore((s) => s.voiceProfile);
   const [speaking, setSpeaking] = useState(false);
 
   const scriptToRead = speechScript ?? message;
@@ -46,6 +50,7 @@ export function MascotBanner({
   useEffect(() => {
     if (!autoSpeak || !narrationEnabled || isMuted) return;
     speakText(scriptToRead, {
+      clipId,
       onStart: () => setSpeaking(true),
       onEnd: () => setSpeaking(false),
     });
@@ -53,7 +58,7 @@ export function MascotBanner({
       stopSpeaking();
       setSpeaking(false);
     };
-  }, [autoSpeak, narrationEnabled, isMuted, scriptToRead]);
+  }, [autoSpeak, narrationEnabled, isMuted, scriptToRead, clipId, voiceProfile]);
 
   const handleManualSpeak = () => {
     if (speaking) {
@@ -62,6 +67,7 @@ export function MascotBanner({
       return;
     }
     speakText(scriptToRead, {
+      clipId,
       force: true,
       onStart: () => setSpeaking(true),
       onEnd: () => setSpeaking(false),
@@ -110,8 +116,8 @@ export function MascotBanner({
             <button
               type="button"
               onClick={handleManualSpeak}
-              title={speaking ? 'Stop narration' : 'Read aloud'}
-              aria-label={speaking ? 'Stop narration' : 'Read aloud'}
+              title={speaking ? 'Stop narration' : 'Listen with natural AI voice'}
+              aria-label={speaking ? 'Stop narration' : 'Listen'}
               className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition ${
                 speaking
                   ? 'border-kkm-teal bg-kkm-teal text-white'

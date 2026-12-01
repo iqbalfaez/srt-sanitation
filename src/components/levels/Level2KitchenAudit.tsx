@@ -201,6 +201,7 @@ export function Level2KitchenAudit() {
             <MascotBanner
               mood="thinking"
               tone="teal"
+              clipId="l2-intro"
               autoSpeak
               message="Stay sharp in the commercial kitchen! Not every pin is a violation — two stations follow KKM standards properly. Inspect all 8 checkpoints!"
             />
@@ -417,6 +418,7 @@ export function Level2KitchenAudit() {
               <MascotBanner
                 mood={feedback.isCorrect ? 'happy' : 'oops'}
                 tone={feedback.isCorrect ? 'green' : 'red'}
+                clipId={activeHotspot.id}
                 compact
                 autoSpeak
                 message={activeHotspot.explanation}

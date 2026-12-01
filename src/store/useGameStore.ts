@@ -42,6 +42,8 @@ interface GameStoreState {
   isMuted: boolean;
   narrationEnabled: boolean;
   narrationRate: number;
+  voiceProfile: 'sonia' | 'ryan' | 'browser';
+  browserVoiceName: string;
   /** First-try locked answers used for honest Grade A/B/C & subtopic mastery */
   answers: Record<string, AnswerRecord>;
   /** Items answered wrongly on first try, then mastered via "Try again" or "Retry Mistakes" */
@@ -60,6 +62,8 @@ interface GameStoreState {
     gameMode?: GameMode;
     narrationEnabled?: boolean;
     narrationRate?: number;
+    voiceProfile?: 'sonia' | 'ryan' | 'browser';
+    browserVoiceName?: string;
   }) => void;
   startMission: (
     name?: string,
@@ -96,6 +100,8 @@ const initialMissionState = {
   isMuted: false,
   narrationEnabled: false,
   narrationRate: 1.0,
+  voiceProfile: 'sonia' as 'sonia' | 'ryan' | 'browser',
+  browserVoiceName: '',
   answers: {} as Record<string, AnswerRecord>,
   retriedSolvedIds: {} as Record<string, boolean>,
   skippedIds: {} as Record<string, boolean>,
@@ -139,6 +145,11 @@ export const useGameStore = create<GameStoreState>()(
               ? settings.narrationEnabled
               : state.narrationEnabled,
           narrationRate: settings.narrationRate ?? state.narrationRate,
+          voiceProfile: settings.voiceProfile ?? state.voiceProfile,
+          browserVoiceName:
+            settings.browserVoiceName !== undefined
+              ? settings.browserVoiceName
+              : state.browserVoiceName,
         }));
       },
 
@@ -296,6 +307,8 @@ export const useGameStore = create<GameStoreState>()(
           isMuted: state.isMuted,
           narrationEnabled: state.narrationEnabled,
           narrationRate: state.narrationRate,
+          voiceProfile: state.voiceProfile,
+          browserVoiceName: state.browserVoiceName,
           gameMode: state.gameMode,
           playerName: state.playerName,
           playerClass: state.playerClass,
@@ -341,6 +354,8 @@ export const useGameStore = create<GameStoreState>()(
         isMuted: state.isMuted,
         narrationEnabled: state.narrationEnabled,
         narrationRate: state.narrationRate,
+        voiceProfile: state.voiceProfile,
+        browserVoiceName: state.browserVoiceName,
         answers: state.answers,
         retriedSolvedIds: state.retriedSolvedIds,
         skippedIds: state.skippedIds,

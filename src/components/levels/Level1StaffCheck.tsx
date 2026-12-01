@@ -244,6 +244,7 @@ export function Level1StaffCheck() {
             <MascotBanner
               mood="thinking"
               tone="navy"
+              clipId="l1-intro"
               autoSpeak
               message="Check every Food Handler Card carefully before stamping Approve or Reject. Look closely at attire, jewellery, wounds, SLPM, and typhoid dates!"
             />
@@ -665,6 +666,7 @@ export function Level1StaffCheck() {
                 <MascotBanner
                   mood={feedback.isCorrect ? 'happy' : 'oops'}
                   tone={feedback.isCorrect ? 'green' : 'red'}
+                  clipId={currentStaff.id}
                   compact
                   autoSpeak
                   message={currentStaff.explanation}

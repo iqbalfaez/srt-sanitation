@@ -124,6 +124,7 @@ export function MissionHub() {
           <MascotBanner
             mood="welcome"
             tone="teal"
+            clipId="hub-welcome"
             autoSpeak
             message={welcomeMessage}
           />
